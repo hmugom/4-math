@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>초등 수학 - 다각형 대각선 학습 도구</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap');
+        
+        body {
+            font-family: 'Nanum+Gothic', sans-serif;
+            background-color: #f0f9ff;
+        }
+        
+        .canvas-container {
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #1e293b;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .info-card {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+    <div class="max-w-6xl mx-auto bg-white rounded-3xl shadow-xl overflow-hidden border-4 border-blue-200">
+        <!-- 헤더 -->
+        <div class="bg-blue-500 p-6 text-white text-center">
+            <h1 class="text-3xl font-extrabold mb-2">📐 다각형 대각선 알아보기</h1>
+            <p class="text-blue-100 italic">"서로 이웃하지 않는 두 꼭짓점을 이은 선분을 대각선이라고 해요!"</p>
+        </div>
+
+        <div class="flex flex-col md:flex-row">
+            <!-- 왼쪽 제어판 -->
+            <div class="w-full md:w-1/3 p-6 border-r border-gray-100 bg-slate-50">
+                <div class="space-y-8">
+                    <!-- 다각형 선택 -->
+                    <div class="input-group">
+                        <label for="sideCount">1. 다각형 종류 (변의 수: 3~20)</label>
+                        <div class="flex items-center gap-4 mb-2">
+                            <input type="number" id="sideInput" min="3" max="20" value="5" 
+                                   class="w-20 p-2 border-2 border-blue-300 rounded-lg text-center font-bold text-xl focus:ring-2 focus:ring-blue-400 outline-none">
+                            <span class="text-lg font-bold text-blue-600" id="polygonNameLabel">정오각형</span>
+                        </div>
+                        <input type="range" id="sideCount" min="3" max="20" value="5" class="accent-blue-500">
+                        <div class="flex justify-between text-xs text-gray-500 px-1 mt-1">
+                            <span>삼각형</span>
+                            <span>이십각형</span>
+                        </div>
+                    </div>
+
+                    <!-- 길이 설정 -->
+                    <div class="input-group">
+                        <label for="sideLength">2. 한 변의 길이 (cm)</label>
+                        <div class="flex items-center gap-4 mb-2">
+                            <input type="number" id="lengthInput" min="1" max="15" value="5" step="0.5"
+                                   class="w-20 p-2 border-2 border-green-300 rounded-lg text-center font-bold text-xl focus:ring-2 focus:ring-green-400 outline-none">
+                            <span class="text-lg font-bold text-green-600">cm</span>
+                        </div>
+                        <input type="range" id="sideLength" min="1" max="15" value="5" step="0.5" class="accent-green-500">
+                    </div>
+
+                    <!-- 학습 도움말 -->
+                    <div class="bg-yellow-50 p-4 rounded-xl border-l-4 border-yellow-400 text-sm leading-relaxed text-gray-700">
+                        <p class="font-bold mb-1 text-yellow-700">💡 선생님의 팁!</p>
+                        <ul class="list-disc ml-4 space-y-1">
+                            <li>삼각형은 대각선을 그을 수 없어요.</li>
+                            <li>꼭짓점 수가 늘어날수록 대각선은 아주 많아져요.</li>
+                            <li>한 꼭짓점에서 그을 수 있는 대각선은 <b>(변의 수 - 3)</b>개예요.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 오른쪽 결과 창 -->
+            <div class="w-full md:w-2/3 p-6 flex flex-col items-center justify-center">
+                <div class="canvas-container relative w-full aspect-square max-w-[500px] border-2 border-dashed border-gray-200 rounded-2xl flex items-center justify-center overflow-hidden bg-white">
+                    <canvas id="polygonCanvas" width="500" height="500" class="max-w-full h-auto"></canvas>
+                </div>
+
+                <!-- 결과 정보 표시 -->
+                <div class="w-full mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="info-card bg-blue-100 p-4 rounded-2xl text-center border-b-4 border-blue-300">
+                        <p class="text-sm text-blue-600 font-bold mb-1">이름</p>
+                        <p id="resName" class="text-2xl font-black text-blue-800">정오각형</p>
+                    </div>
+                    <div class="info-card bg-purple-100 p-4 rounded-2xl text-center border-b-4 border-purple-300">
+                        <p class="text-sm text-purple-600 font-bold mb-1">총 대각선의 개수</p>
+                        <p id="resTotal" class="text-2xl font-black text-purple-800">5개</p>
+                    </div>
+                    <div class="info-card bg-orange-100 p-4 rounded-2xl text-center border-b-4 border-orange-300">
+                        <p class="text-sm text-orange-600 font-bold mb-1">한 꼭짓점에서의 대각선</p>
+                        <p id="resSingle" class="text-2xl font-black text-orange-800">2개</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('polygonCanvas');
+        const ctx = canvas.getContext('2d');
+        const sideSlider = document.getElementById('sideCount');
+        const sideInput = document.getElementById('sideInput');
+        const lengthSlider = document.getElementById('sideLength');
+        const lengthInput = document.getElementById('lengthInput');
+        
+        const resName = document.getElementById('resName');
+        const resTotal = document.getElementById('resTotal');
+        const resSingle = document.getElementById('resSingle');
+        const polygonNameLabel = document.getElementById('polygonNameLabel');
+
+        const polygonNames = ["", "", "", "정삼각형", "정사각형", "정오각형", "정육각형", "정칠각형", "정팔각형", "정구각형", "정십각형", 
+                            "십일각형", "십이각형", "십삼각형", "십사각형", "십오각형", "십육각형", "십칠각형", "십팔각형", "십구각형", "이십각형"];
+
+        function updateValues(e) {
+            const targetId = e.target.id;
+            
+            if (targetId === 'sideCount') sideInput.value = sideSlider.value;
+            if (targetId === 'sideInput') sideSlider.value = sideInput.value;
+            if (targetId === 'sideLength') lengthInput.value = lengthSlider.value;
+            if (targetId === 'lengthInput') lengthSlider.value = lengthInput.value;
+
+            draw();
+        }
+
+        function draw() {
+            const n = parseInt(sideSlider.value);
+            const sideLenCm = parseFloat(lengthSlider.value);
+            
+            // 1cm를 약 30픽셀로 가정 (화면 표시용)
+            const radius = (sideLenCm * 30) / (2 * Math.sin(Math.PI / n));
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const vertices = [];
+
+            // 꼭짓점 계산
+            for (let i = 0; i < n; i++) {
+                const angle = (i * 2 * Math.PI / n) - (Math.PI / 2);
+                vertices.push({
+                    x: centerX + radius * Math.cos(angle),
+                    y: centerY + radius * Math.sin(angle)
+                });
+            }
+
+            // 1. 대각선 그리기 (연한 색)
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = '#94a3b8'; // Slate-400
+            
+            let diagonalCount = 0;
+            for (let i = 0; i < n; i++) {
+                for (let j = i + 2; j < n; j++) {
+                    // 이웃한 점이 아닌 경우 (첫 점과 끝 점 처리 포함)
+                    if (i === 0 && j === n - 1) continue;
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(vertices[i].x, vertices[i].y);
+                    ctx.lineTo(vertices[j].x, vertices[j].y);
+                    ctx.stroke();
+                    diagonalCount++;
+                }
+            }
+
+            // 2. 다각형 변 그리기 (진한 색)
+            ctx.setLineDash([]);
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = '#3b82f6'; // Blue-500
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(vertices[0].x, vertices[0].y);
+            for (let i = 1; i < n; i++) {
+                ctx.lineTo(vertices[i].x, vertices[i].y);
+            }
+            ctx.closePath();
+            ctx.stroke();
+
+            // 3. 꼭짓점 그리기
+            vertices.forEach((v, index) => {
+                ctx.fillStyle = '#ef4444'; // Red-500
+                ctx.beginPath();
+                ctx.arc(v.x, v.y, 6, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // 꼭짓점 번호 혹은 기호 (선택사항)
+                ctx.fillStyle = '#1e293b';
+                ctx.font = 'bold 14px sans-serif';
+                const labelOffset = 20;
+                const angle = (index * 2 * Math.PI / n) - (Math.PI / 2);
+                ctx.fillText(index + 1, v.x + labelOffset * Math.cos(angle) - 5, v.y + labelOffset * Math.sin(angle) + 5);
+            });
+
+            // 정보 업데이트
+            const name = polygonNames[n];
+            const singleVertexDiagonals = Math.max(0, n - 3);
+            
+            polygonNameLabel.textContent = name;
+            resName.textContent = name;
+            resTotal.textContent = diagonalCount + "개";
+            resSingle.textContent = singleVertexDiagonals + "개";
+        }
+
+        [sideSlider, sideInput, lengthSlider, lengthInput].forEach(el => {
+            el.addEventListener('input', updateValues);
+        });
+
+        // 초기 실행
+        window.onload = draw;
+    </script>
+</body>
+</html>
